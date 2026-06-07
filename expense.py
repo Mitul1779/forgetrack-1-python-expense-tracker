@@ -2,7 +2,7 @@ from datetime import date
 def category_list():
     print ("Choose category \n 1. Food \n 2. Transport \n 3. Entertainment \n 4. Other")
 def add():                  #adding expenses
-    amount = input("Enter amount: ")
+    amount = float(input("Enter amount: "))
     category_list()
     choice = input("Your choice: ")
     match choice:
@@ -23,8 +23,15 @@ def add():                  #adding expenses
     return user_data
 def view(expenses):             #viewing expenses
     total = 0
+    print("Date | Category | Amount | Note")
+    print("-" * 40)
     for expense in expenses:
-        print(expense , "\n")
+        print(
+            f"{expense['date']} | "
+            f"{expense['category']} | "
+            f"{expense['amount']} | "
+            f"{expense['note']}"
+        )
         total += float(expense["amount"])
     print(f"Total expenses: {total}")
 def category_filter(expenses):             #filtering by category
@@ -49,9 +56,23 @@ def menu():
     print("2. View expenses")
     print("3. Filter by category")
     print("4. Exit")
+def save_to_file(expenses):
+    with open("expenses.csv", "a") as file:
+        for expense in expenses:
+            file.write(f"{expense['date']},{expense['amount']},{expense['category']},{expense['note']}\n")
 
+def load_expenses():
+    expenses = []
+    try:
+        with open("expenses.csv", "r") as file:
+            for line in file:
+                date, amount, category, note = line.strip().split(",")
+                expenses.append({"date": date, "amount": amount, "category": category, "note": note})
+    except FileNotFoundError:
+        pass
+    return expenses
 
-expenses = []
+expenses = load_expenses()
 
 while True:
     menu()
@@ -63,6 +84,7 @@ while True:
             expense = add()
             if expense:
                 expenses.append(expense)
+                save_to_file([expense])
         case "2":
             view(expenses)
         case "3":
